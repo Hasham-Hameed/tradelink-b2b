@@ -2,12 +2,17 @@ import os, sys, json, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import psycopg2, psycopg2.extras, psycopg2.errors, httpx, jwt
 from typing import List, Optional, Literal
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
 from pydantic import BaseModel, Field
 from backend.logic import hash_pw, check_pw, unit_price, keywords, keep_valid
 
 SECRET = os.environ.get("JWT_SECRET", "")
-DSN = os.environ.get("DATABASE_URL", "")
+DSN = os.environ.get("DATABASE_URL", "").strip()
+if DSN.startswith("psql"):
+    DSN = DSN.split(None, 1)[1] if len(DSN.split(None, 1)) > 1 else ""
+DSN = DSN.strip("'\" ").replace("&channel_binding=require", "").replace("channel_binding=require&", "")
+DB_ERR = "Database connection failed. Check DATABASE_URL in Vercel and redeploy."
 _ready = False
 
 SCHEMA = """
@@ -31,7 +36,10 @@ def init():
     global _ready
     if not DSN or len(SECRET) < 16:
         raise HTTPException(500, "Server not configured: set DATABASE_URL and JWT_SECRET (16+ chars)")
-    con = psycopg2.connect(DSN)
+    try:
+        con = psycopg2.connect(DSN, connect_timeout=15)
+    except psycopg2.Error:
+        raise HTTPException(503, DB_ERR)
     try:
         with con, con.cursor() as c:
             c.execute(SCHEMA)
@@ -47,7 +55,10 @@ def init():
 def run(sql, args=(), one=False):
     if not _ready:
         init()
-    con = psycopg2.connect(DSN, cursor_factory=psycopg2.extras.RealDictCursor)
+    try:
+        con = psycopg2.connect(DSN, cursor_factory=psycopg2.extras.RealDictCursor, connect_timeout=15)
+    except psycopg2.Error:
+        raise HTTPException(503, DB_ERR)
     try:
         with con, con.cursor() as cur:
             cur.execute(sql, args)
@@ -380,3 +391,7 @@ def ai_chat(b: Chat, u=Depends(need("buyer", "supplier"))):
 
 app = FastAPI(title="B2B Marketplace API")
 app.include_router(r)
+
+@app.exception_handler(Exception)
+async def unexpected(request, exc):
+    return JSONResponse({"detail": f"Server error ({type(exc).__name__}). See Vercel logs."}, status_code=500)
