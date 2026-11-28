@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeLink · AI B2B Marketplace</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<section id="landing">
+ <header class="lh"><b class="brand">Trade<span>Link</span></b><span class="sp"></span><button onclick="showAuth('l')">Login</button><button class="primary" onclick="showAuth('r')">Get started</button></header>
+ <div class="hero"><p class="eyebrow">AI-POWERED B2B MARKETPLACE</p><h1>Source wholesale <span>smarter</span>, faster.</h1>
+  <p class="muted">Compare suppliers, request quotations and place bulk orders in one place, with an AI assistant that only recommends what is really in stock.</p>
+  <div class="bar"><button class="primary" onclick="showAuth('r')">Create free account</button><button onclick="showAuth('l')">Login</button></div></div>
+ <div class="grid feats">
+  <div class="card"><h3>Bulk pricing</h3><p class="muted">Suppliers set quantity tiers. Buyers see the exact price for their order size instantly.</p></div>
+  <div class="card"><h3>RFQ &amp; quotations</h3><p class="muted">Ask many suppliers at once and compare their quotes side by side.</p></div>
+  <div class="card"><h3>AI search &amp; matching</h3><p class="muted">Describe what you need in plain words. The AI answers only from real catalog data.</p></div>
+  <div class="card"><h3>Order tracking</h3><p class="muted">Follow every order from pending to completed, with dashboards for both sides.</p></div>
+ </div>
+</section>
+<div id="auth" hidden><div class="box">
+ <a href="#" onclick="logout();return false" class="muted">&larr; Back</a>
+ <h1>Trade<span>Link</span></h1>
+ <div class="tabs"><button id="tl" class="on" onclick="authTab('l')">Login</button><button id="tr" onclick="authTab('r')">Register</button></div>
+ <div id="reg" hidden>
+  <input id="rn" placeholder="Full name"><select id="rr"><option value="buyer">I am a Buyer</option><option value="supplier">I am a Supplier</option></select>
+  <input id="rco" placeholder="Company name"><input id="rci" placeholder="City">
+ </div>
+ <input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password (min 8 chars)">
+ <button class="primary" id="go" onclick="submitAuth()">Login</button>
+</div></div>
+<div id="app" hidden>
+ <header><b class="brand">Trade<span>Link</span></b><nav id="nav"></nav><span id="who" class="muted"></span><button onclick="logout()">Logout</button></header>
+ <main id="main"></main>
+</div>
+<div id="toast"></div>
+<script src="/app.js"></script>
+</body></html>
