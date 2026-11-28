@@ -413,10 +413,14 @@ def _gemini(system, data, question):
     raise HTTPException(502, ("AI failed - " + " | ".join(errs))[:420])
 
 def _groq_models(key):
+    """Ask Groq which chat models are active right now, so retired names never break the app."""
     try:
         res = httpx.get("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + key}, timeout=8)
-        ids = [m["id"] for m in res.json().get("data", []) if "llama" in m["id"] and not any(x in m["id"] for x in ("guard", "whisper", "tts", "prompt"))]
-        return sorted(ids, reverse=True)[:2]
+        ids = [m["id"] for m in res.json().get("data", []) if m.get("active", True)
+               and not any(x in m["id"].lower() for x in ("whisper", "tts", "guard", "embed", "orpheus", "playai", "prompt", "transcribe", "compound", "safeguard"))]
+        llama = sorted([x for x in ids if "llama" in x.lower()], reverse=True)
+        other = sorted([x for x in ids if "llama" not in x.lower()], reverse=True)
+        return (llama + other)[:4]
     except Exception:
         return []
 
@@ -453,7 +457,10 @@ def _groq(system, data, question):
                 break
         if i >= len(models) and not discovered and status in (400, 404):
             discovered = True
-            models += [m for m in _groq_models(key) if m not in models]
+            found = [m for m in _groq_models(key) if m not in models]
+            if not found:
+                errs.append("could not list available Groq models")
+            models += found
     raise HTTPException(502, "Groq " + " | ".join(errs))
 
 def gemini(system, data, question):
