@@ -50,34 +50,12 @@ requirements.txt    Python dependencies
 4. Import it into Vercel with the **Other** framework preset.
 5. Add these environment variables in Vercel:
 
-| Name | Purpose |
-|---|---|
-| `DATABASE_URL` | Neon connection string |
-| `JWT_SECRET` | Long random string for signing logins |
-| `ADMIN_EMAIL` | Admin login email |
-| `ADMIN_PASSWORD` | Admin login password |
-| `GROQ_API_KEY` | Main AI provider |
-| `GROQ_MODEL` | Optional, Groq model name |
-| `GEMINI_API_KEY` | Optional, backup AI provider |
-
-6. Deploy, then open `/api/health`. It should return `{"ok":true}`.
-
-Never commit real keys. The tables are created automatically on the first request.
-
 ## Run the tests
 
 ```
 python tests/test_logic.py
 ```
 
-## Roadmap
-
-- [ ] Payment gateway (sandbox mode)
-- [ ] Notifications
-- [ ] Invoice generation
-- [ ] Saved suppliers and wishlist
-- [ ] Buyer and supplier messaging
-
 ## Author
 
-Hasham Hameed, Computer Science student aiming for AI engineering.
+Hasham Hameed
